@@ -68,7 +68,13 @@ for uid in $(ps -axo uid,comm | awk '$2 ~ /WindowServer/ {print $1}' | sort -u);
   launchctl bootstrap "gui/$uid" /Library/LaunchAgents/com.ammonia.safemode.plist 2>/dev/null || true
 done
 
-nvram boot-args="-arm64e_preview_abi $(nvram boot-args 2>/dev/null | cut -f 2-)"
+# Add -arm64e_preview_abi to boot-args only if it is not already there
+# (prepending it unconditionally duplicated it on every reinstall).
+bootargs=$(nvram boot-args 2>/dev/null | cut -f 2-)
+case " $bootargs " in
+  *" -arm64e_preview_abi "*) ;;
+  *) nvram boot-args="-arm64e_preview_abi${bootargs:+ $bootargs}" ;;
+esac
 defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
 
 exit 0
