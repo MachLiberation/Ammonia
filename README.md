@@ -73,6 +73,24 @@ Global allowlists should be placed in the core folder and be named 'ammonia_glob
 
 Global blacklists function much like local per-tweak blacklists, and are named 'ammonia_global.blacklist'. The entries in this file (as well as the allowlist) are inherited by the per-tweak lists automatically by the injection system. You may also use a single '*' character in any global or local blacklist to blacklist all applications by default, in which case only those in the global or tweak allowlist will be injected with tweak libraries.
 
+### 5. Checking the Ammonia version
+
+The version comes from the git tag at build time (`version.sh`) and can be read three ways:
+
+```sh
+cat /private/var/ammonia/core/VERSION          # e.g. 1.6.4
+pkgutil --pkg-info net.bedtime.ammonia         # version: 1.6.4
+```
+
+In-process, `libopener.dylib` exports the version, so a tweak can check it with `dlsym`:
+```c
+#include <dlfcn.h>
+const char *v = dlsym(RTLD_DEFAULT, "AmmoniaVersionString");        // "1.6.4", or NULL before 1.6.4
+const uint32_t *n = dlsym(RTLD_DEFAULT, "AmmoniaVersionNumber");    // (major << 16) | (minor << 8) | patch
+if (n && *n >= 0x010604) { /* ... */ }
+```
+A missing symbol or file means a release from before these markers existed.
+
 ## Support Ammonia
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/corebedtime)
 

@@ -10,6 +10,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # tags for version.sh (git describe)
     - name: make
       run: |
         chmod +x ./setup_frida.sh; ./setup_frida.sh

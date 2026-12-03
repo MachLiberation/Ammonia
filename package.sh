@@ -14,6 +14,18 @@ if [ -z "$ammoniabuildfolder" ]; then
     fi
 fi
 
+# Version from the build (CMake writes Build/VERSION from version.sh); fall back
+# to version.sh for builds made before that existed.
+if [ -f "$ammoniabuildfolder/Build/VERSION" ]; then
+    ammoniaversion=$(cat "$ammoniabuildfolder/Build/VERSION")
+else
+    ammoniaversion=$(sh "$ammoniabuildfolder/version.sh")
+fi
+# pkgbuild wants a dotted number: "1.6.3-2-gabc1234" -> "1.6.3"
+pkgversion=$(echo "$ammoniaversion" | sed -E 's/^([0-9]+(\.[0-9]+)*).*/\1/')
+case "$pkgversion" in [0-9]*) ;; *) pkgversion=0.0.0 ;; esac
+echo "Packaging Ammonia $ammoniaversion (pkg version $pkgversion)"
+
 # Create a directory for the scripts
 mkdir -p "$ammoniabuildfolder/scripts"
 
@@ -86,6 +98,8 @@ cp "$ammoniabuildfolder/./Build/ammonia" "$ammoniabuildfolder/temp/ammonia/core/
 chmod +x "$ammoniabuildfolder/temp/ammonia/core/ammonia"
 cp "$ammoniabuildfolder/./Build/liblibinfect.dylib" "$ammoniabuildfolder/temp/ammonia/core/"
 cp "$ammoniabuildfolder/./Build/libopener.dylib" "$ammoniabuildfolder/temp/ammonia/core/"
+echo "$ammoniaversion" > "$ammoniabuildfolder/temp/ammonia/core/VERSION"
+chmod 644 "$ammoniabuildfolder/temp/ammonia/core/VERSION"
 
 if [ -d "$ammoniabuildfolder/./Build/Ammonia Injector.app" ]; then
   rm -rf "$ammoniabuildfolder/temp/ammonia/core/gui/Ammonia Injector.app"
@@ -102,7 +116,7 @@ chmod 777 "$ammoniabuildfolder/temp/ammonia/core/tweaks"
 chmod 777 "$ammoniabuildfolder/temp/ammonia/core/gui"
 
 # Build the package
-sudo pkgbuild --install-location /private/var/ --root "$ammoniabuildfolder/temp" --scripts "$ammoniabuildfolder/scripts" --identifier net.bedtime.ammonia "$ammoniabuildfolder/ammonia.pkg"
+sudo pkgbuild --install-location /private/var/ --root "$ammoniabuildfolder/temp" --scripts "$ammoniabuildfolder/scripts" --identifier net.bedtime.ammonia --version "$pkgversion" "$ammoniabuildfolder/ammonia.pkg"
 rm -rf "$ammoniabuildfolder/scripts/"
 
 # Remove the temporary directory

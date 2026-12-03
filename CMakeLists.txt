@@ -9,6 +9,28 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# Version: one source of truth (version.sh, from the git tag), compiled into
+# libopener and written to Build/VERSION for package.sh.
+execute_process(
+    COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/version.sh"
+    OUTPUT_VARIABLE AMMONIA_VERSION
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+if(NOT AMMONIA_VERSION MATCHES "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?")
+    message(WARNING "Unparseable Ammonia version '${AMMONIA_VERSION}', using 0.0.0")
+    set(AMMONIA_VERSION "0.0.0")
+    string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?" _ "${AMMONIA_VERSION}")
+endif()
+set(AMMONIA_VERSION_MAJOR ${CMAKE_MATCH_1})
+set(AMMONIA_VERSION_MINOR ${CMAKE_MATCH_2})
+if(CMAKE_MATCH_4)
+    set(AMMONIA_VERSION_PATCH ${CMAKE_MATCH_4})
+else()
+    set(AMMONIA_VERSION_PATCH 0)
+endif()
+message(STATUS "Ammonia version ${AMMONIA_VERSION} (${AMMONIA_VERSION_MAJOR}.${AMMONIA_VERSION_MINOR}.${AMMONIA_VERSION_PATCH})")
+file(WRITE "${CMAKE_BINARY_DIR}/VERSION" "${AMMONIA_VERSION}\n")
+
 # Set the architectures to build for
 set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64e")
 
@@ -82,6 +104,12 @@ target_link_libraries(opener
 )
 target_include_directories(opener PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_compile_definitions(opener PRIVATE
+    AMMONIA_VERSION_STRING="${AMMONIA_VERSION}"
+    AMMONIA_VERSION_MAJOR=${AMMONIA_VERSION_MAJOR}
+    AMMONIA_VERSION_MINOR=${AMMONIA_VERSION_MINOR}
+    AMMONIA_VERSION_PATCH=${AMMONIA_VERSION_PATCH}
 )
 
 # Post-login Safe Mode UI — Ammonia Injector.app with Icon Composer icon

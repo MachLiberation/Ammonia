@@ -28,6 +28,29 @@
 #define PATH_MAX 4096
 #endif
 
+/*
+ * Loader version, set by CMakeLists.txt from version.sh (the git tag).
+ * Exported so tweaks can check it in-process:
+ *   const char *v = dlsym(RTLD_DEFAULT, "AmmoniaVersionString");
+ *   const uint32_t *n = dlsym(RTLD_DEFAULT, "AmmoniaVersionNumber");
+ * AmmoniaVersionNumber is (major << 16) | (minor << 8) | patch.
+ */
+#ifndef AMMONIA_VERSION_STRING
+#define AMMONIA_VERSION_STRING "0.0.0"
+#define AMMONIA_VERSION_MAJOR 0
+#define AMMONIA_VERSION_MINOR 0
+#define AMMONIA_VERSION_PATCH 0
+#endif
+
+__attribute__((visibility("default"), used))
+const char AmmoniaVersionString[] = AMMONIA_VERSION_STRING;
+
+__attribute__((visibility("default"), used))
+const uint32_t AmmoniaVersionNumber =
+    ((uint32_t)AMMONIA_VERSION_MAJOR << 16) |
+    ((uint32_t)AMMONIA_VERSION_MINOR << 8) |
+    (uint32_t)AMMONIA_VERSION_PATCH;
+
 typedef void (*LoadFunction_t)(void *);
 typedef void (*GumInitEmbeddedFunc_t)(void);
 typedef void *(*GumInterceptorObtainFunc_t)(void);
