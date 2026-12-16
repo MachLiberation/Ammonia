@@ -3,9 +3,6 @@
 #include "AMGlobalsProcessor.h"
 #include <dispatch/dispatch.h>
 
-static const CFStringRef WS_CF_STR =
-    CFSTR("/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer");
-
 bool AMGlobalsGetWindowServerInjectionIsAllowed(AMWhitelistRef global_whitelist){
     if (global_whitelist == NULL)
         return false;

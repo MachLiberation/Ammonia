@@ -35,6 +35,9 @@ AMError AMListInvalidateIfNeeded(AMListRef list);
 /// @return AMError based on success.
 AMError AMListAppendList(AMListRef list, AMListRef to_append);
 
+/// Removes an entry if present from a loaded list.
+AMError AMListRemoveEntry(AMListRef list, CFStringRef entry);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,8 +1,9 @@
-Ammonia is a modern macOS extension/tweak loader, enabling modifications on Mac systems. SIP must be disabled. 
+Ammonia is a modern macOS extension/tweak loader, enabling tweaks on ARM Macs. 
+SIP must fully be disabled. 
 
 # Quick Install
 - Turn off SIP
-- Install PKG https://github.com/MachLiberation/Ammonia/releases/tag/v1.6.2
+- Install PKG https://github.com/MachLiberation/Ammonia/releases/tag/v1.6.3
 - Enable arm64e ABI
   - sudo nvram boot-args=-arm64e_preview_abi
 - Reboot.
@@ -69,3 +70,5 @@ Global blacklists function much like local per-tweak blacklists, and are named '
 
 ## Support Ammonia
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/corebedtime)
+
+**FileVault:** with FileVault on, Ammonia starts after first login... If WindowServer is allowlisted, the first boot-time WindowServer kill will bounce you back to loginwindow once. To skip this, disable FileVault. There is currently no workaround.

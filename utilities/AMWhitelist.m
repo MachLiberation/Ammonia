@@ -7,6 +7,7 @@
 #include <limits.h>
 #include <sys/types.h>
 #include "AMWhitelist.h"
+#include "AMGlobalsProcessor.h"
 #include "_AMBase.h"
 #include "AMList.h"
 
@@ -93,6 +94,8 @@ AMError AMWhitelistCreateWithWhitelistAtURL(CFURLRef URL, AMWhitelistRef *out){
         AMListRef global_list = AMListCreateWithFileAtURL(GlobalWhitelistURL());
         
         if (global_list){
+            AMListRemoveEntry(global_list, CFSTR("WindowServer"));
+            AMListRemoveEntry(global_list, WS_CF_STR);
             AMListAppendList(inner_list, global_list);
             AMRelease(global_list);
         }

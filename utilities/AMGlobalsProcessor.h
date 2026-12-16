@@ -10,6 +10,9 @@
 extern "C" {
 #endif
 
+static const CFStringRef WS_CF_STR =
+    CFSTR("/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer");
+
 /// When the global\_whitelist parameter is not NULL, checks if WindowServer is a line item in the whitelist. If the input is NULL or it does not contain WindowServer, this function returns false.
 bool AMGlobalsGetWindowServerInjectionIsAllowed(AMWhitelistRef global_whitelist);
 

@@ -347,3 +347,45 @@ AMError AMListAppendList(AMListRef list, AMListRef to_append){
 
     return error;
 }
+
+#pragma mark - Removal
+AMError AMListRemoveEntry(AMListRef list, CFStringRef entry) {
+    if (list == NULL || entry == NULL)
+        return AMErrorObjectInputParameterIsNULL;
+    
+    if (list->list == NULL)
+        return AMErrorCouldNotParseFile;
+    
+    AMError result = AMSuccess;
+    
+    pthread_mutex_lock(&list->lock);
+    
+    CFMutableArrayRef mut_list = CFArrayCreateMutableCopy(kCFAllocatorDefault,
+                                                          0,
+                                                          list->list);
+    
+    CFIndex index = 0;
+    while (index < CFArrayGetCount(mut_list)) {
+        CFRange searchRange = CFRangeMake(index, CFArrayGetCount(mut_list) - index);
+        CFIndex foundIndex = CFArrayGetFirstIndexOfValue(mut_list,
+                                                         searchRange,
+                                                         entry);
+        if (foundIndex == kCFNotFound) {
+            break;
+        }
+        
+        CFArrayRemoveValueAtIndex(mut_list, foundIndex);
+        
+        index = foundIndex;
+    }
+    
+    CFArrayRef old = list->list;
+    list->list = mut_list;
+    
+    if (old)
+        CFRelease(old);
+    
+    pthread_mutex_unlock(&list->lock);
+    return result;
+}
+
